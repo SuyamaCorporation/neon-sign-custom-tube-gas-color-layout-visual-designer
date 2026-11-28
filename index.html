@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ネオンサイン デザイナー</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { background: #05020f; }
+  .neon-flicker { animation: flicker 4s infinite; }
+  @keyframes flicker {
+    0%,19%,21%,23%,25%,54%,56%,100% { opacity: 1; }
+    20%,24%,55% { opacity: 0.4; }
+  }
+  .glow-text { font-family: 'Arial', sans-serif; }
+  canvas { background: #05020f; }
+</style>
+</head>
+<body class="text-gray-100 min-h-screen" role="main">
+<div class="max-w-5xl mx-auto p-4">
+  <h1 class="text-2xl font-bold text-center mb-1" style="color:#ff3366;text-shadow:0 0 20px #ff3366,0 0 40px #ff3366">
+    ネオンサイン デザイナー
+  </h1>
+  <p class="text-gray-500 text-sm text-center mb-4">ガス種・フォント・発光色を選んでオリジナルサインを作成</p>
+
+  <div class="flex flex-col lg:flex-row gap-4">
+    <!-- Preview -->
+    <div class="flex-1">
+      <div class="relative rounded-xl overflow-hidden border border-gray-800" style="background:#05020f; min-height:300px">
+        <canvas id="canvas" width="600" height="300" class="w-full"
+          aria-label="ネオンサインプレビュー" role="img"></canvas>
+      </div>
+      <div class="flex gap-2 mt-3 justify-center flex-wrap">
+        <button id="btnAnimate" class="px-4 py-2 bg-pink-900 hover:bg-pink-800 rounded-lg text-sm font-bold transition focus:outline-none focus:ring-2 focus:ring-pink-400" aria-label="点滅アニメーション切替">✦ 点滅ON/OFF</button>
+        <button id="btnExport" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 rounded-lg text-sm font-bold transition focus:outline-none focus:ring-2 focus:ring-gray-400" aria-label="PNG保存">↓ PNG保存</button>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="lg:w-72 space-y-3">
+      <div class="bg-gray-900 rounded-xl p-4 border border-gray-800">
+        <h2 class="text-pink-300 font-semibold mb-3 text-sm">テキスト</h2>
+        <input id="textInput" type="text" value="OPEN" maxlength="20"
+          class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-lg font-bold text-center focus:outline-none focus:ring-2 focus:ring-pink-400"
+          aria-label="ネオンサインのテキスト" placeholder="テキストを入力">
+        <label class="block text-xs text-gray-400 mt-2 mb-1">フォントサイズ: <span id="fontSizeVal" class="text-pink-300">72</span>px</label>
+        <input id="fontSize" type="range" min="24" max="120" value="72" class="w-full accent-pink-400" aria-label="フォントサイズ">
+      </div>
+
+      <div class="bg-gray-900 rounded-xl p-4 border border-gray-800">
+        <h2 class="text-yellow-300 font-semibold mb-3 text-sm">ガス種・発光色</h2>
+        <div class="grid grid-cols-2 gap-2">
+          <button class="gas-btn active-gas px-2 py-2 rounded-lg text-xs font-bold border-2 transition focus:outline-none focus:ring-2 focus:ring-red-400"
+            data-gas="ne" data-color="#ff3300" data-glow="#ff5500"
+            style="border-color:#ff3300;color:#ff3300;text-shadow:0 0 8px #ff3300"
+            aria-label="ネオン（赤橙）" aria-pressed="true">Ne ネオン<br><span class="text-gray-500">赤橙色</span></button>
+          <button class="gas-btn px-2 py-2 rounded-lg text-xs font-bold border-2 transition focus:outline-none focus:ring-2 focus:ring-purple-400"
+            data-gas="ar" data-color="#8b5cf6" data-glow="#a855f7"
+            style="border-color:#555;color:#8b5cf6"
+            aria-label="アルゴン（青紫）" aria-pressed="false">Ar アルゴン<br><span class="text-gray-500">青紫</span></button>
+          <button class="gas-btn px-2 py-2 rounded-lg text-xs font-bold border-2 transition focus:outline-none focus:ring-2 focus:ring-gray-300"
+            data-gas="kr" data-color="#e2e8f0" data-glow="#ffffff"
+            style="border-color:#555;color:#e2e8f0"
+            aria-label="クリプトン（白）" aria-pressed="false">Kr クリプトン<br><span class="text-gray-500">白色</span></button>
+          <button class="gas-btn px-2 py-2 rounded-lg text-xs font-bold border-2 transition focus:outline-none focus:ring-2 focus:ring-blue-200"
+            data-gas="xe" data-color="#bfdbfe" data-glow="#dbeafe"
+            style="border-color:#555;color:#bfdbfe"
+            aria-label="キセノン（青白）" aria-pressed="false">Xe キセノン<br><span class="text-gray-500">青白</span></button>
+        </div>
+        <div class="mt-3">
+          <label class="block text-xs text-gray-400 mb-1">カスタムカラー</label>
+          <input type="color" id="customColor" value="#ff3300"
+            class="w-full h-8 rounded cursor-pointer border border-gray-700 focus:outline-none focus:ring-2 focus:ring-pink-400"
+            aria-label="カスタムカラー">
+        </div>
+      </div>
+
+      <div class="bg-gray-900 rounded-xl p-4 border border-gray-800">
+        <h2 class="text-blue-300 font-semibold mb-3 text-sm">エフェクト</h2>
+        <label class="block text-xs text-gray-400 mb-1">グロー強度: <span id="glowVal" class="text-blue-300">3</span></label>
+        <input id="glowSlider" type="range" min="1" max="8" value="3" class="w-full accent-blue-400 mb-2" aria-label="グロー強度">
+        <label class="block text-xs text-gray-400 mb-1">管の太さ: <span id="tubeVal" class="text-blue-300">6</span></label>
+        <input id="tubeSlider" type="range" min="2" max="16" value="6" class="w-full accent-blue-400 mb-2" aria-label="管の太さ">
+        <label class="block text-xs text-gray-400 mb-1">スタイル</label>
+        <select id="styleSelect" class="w-full bg-gray-800 border border-gray-700 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400" aria-label="テキストスタイル">
+          <option value="bold">ボールド</option>
+          <option value="italic">イタリック</option>
+          <option value="normal">ノーマル</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let currentColor = '#ff3300';
+let currentGlow  = '#ff5500';
+let animating = false;
+let animId = null;
+let opacity = 1.0;
+let opDir = -1;
+
+function drawNeon(alpha = 1.0) {
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#05020f';
+  ctx.fillRect(0, 0, W, H);
+
+  const text = document.getElementById('textInput').value || 'NEON';
+  const fontSize = parseInt(document.getElementById('fontSize').value);
+  const glowLvl = parseInt(document.getElementById('glowSlider').value);
+  const tubeW = parseInt(document.getElementById('tubeSlider').value);
+  const style = document.getElementById('styleSelect').value;
+  const color = document.getElementById('customColor').value || currentColor;
+
+  const fontWeight = style === 'bold' ? 'bold' : 'normal';
+  const fontItalic = style === 'italic' ? 'italic' : '';
+  ctx.font = `${fontItalic} ${fontWeight} ${fontSize}px Arial, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  const cx = W / 2, cy = H / 2;
+
+  // Draw tube glow layers
+  for (let i = glowLvl * 4; i >= 1; i--) {
+    ctx.globalAlpha = alpha * (0.03 / glowLvl) * i;
+    ctx.strokeStyle = currentGlow;
+    ctx.lineWidth = tubeW + i * 4;
+    ctx.miterLimit = 2;
+    ctx.strokeText(text, cx, cy);
+  }
+
+  // Core tube
+  ctx.globalAlpha = alpha * 0.9;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = tubeW;
+  ctx.strokeText(text, cx, cy);
+
+  // Bright core center
+  ctx.globalAlpha = alpha * 0.6;
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = Math.max(1, tubeW * 0.3);
+  ctx.strokeText(text, cx, cy);
+
+  ctx.globalAlpha = 1.0;
+
+  // Info panel
+  ctx.fillStyle = 'rgba(255,255,255,0.15)';
+  ctx.font = '11px monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText('Neon Sign Designer', 10, 20);
+}
+
+function animLoop() {
+  opacity += opDir * 0.015;
+  if (opacity <= 0.3) { opacity = 0.3; opDir = 1; }
+  if (opacity >= 1.0) { opacity = 1.0; opDir = -1; }
+  drawNeon(opacity);
+  if (animating) animId = requestAnimationFrame(animLoop);
+}
+
+document.getElementById('btnAnimate').addEventListener('click', () => {
+  animating = !animating;
+  document.getElementById('btnAnimate').textContent = animating ? '✦ 点滅OFF' : '✦ 点滅ON/OFF';
+  if (animating) animLoop();
+  else { cancelAnimationFrame(animId); drawNeon(); }
+});
+
+document.getElementById('btnExport').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.download = 'neon-sign.png';
+  a.href = canvas.toDataURL();
+  a.click();
+});
+
+document.querySelectorAll('.gas-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.gas-btn').forEach(b => {
+      b.style.borderColor = '#555';
+      b.setAttribute('aria-pressed', 'false');
+    });
+    btn.style.borderColor = btn.dataset.color;
+    btn.setAttribute('aria-pressed', 'true');
+    currentColor = btn.dataset.color;
+    currentGlow  = btn.dataset.glow;
+    document.getElementById('customColor').value = currentColor;
+    drawNeon();
+  });
+});
+
+document.getElementById('customColor').addEventListener('input', (e) => {
+  currentColor = e.target.value;
+  currentGlow  = e.target.value;
+  drawNeon();
+});
+
+['textInput','fontSize','glowSlider','tubeSlider','styleSelect'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => {
+    document.getElementById('fontSizeVal').textContent = document.getElementById('fontSize').value;
+    document.getElementById('glowVal').textContent = document.getElementById('glowSlider').value;
+    document.getElementById('tubeVal').textContent = document.getElementById('tubeSlider').value;
+    if (!animating) drawNeon();
+  });
+});
+
+drawNeon();
+</script>
+</body>
+</html>
